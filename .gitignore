@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# test run outputs
+backend/evals/results/
+
+# mac
+.DS_Store
+
+# leads and their conversations (personal data)
+data/
+
+# files people attach in the chat page
+uploads/

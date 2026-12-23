@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Console</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+<link rel="stylesheet" href="/chat/static/studio.css?v={{version}}">
+</head>
+<body>
+
+<!-- ============ 1. Setup: choose the agents ============ -->
+<section id="setup" class="setup" hidden>
+  <div class="setup-inner">
+    <header class="setup-head">
+      <div class="brand"><span class="brand-mark">💬</span> Agent Console</div>
+      <h1>Which agents should run for <span id="setup-company">this company</span>?</h1>
+      <p class="lead">Pick one, a few or all of them. Agents you leave out are switched off: they send nothing.
+        Then chat with all of them in one place, or with each one in its own channel.</p>
+      <div class="engines" id="engines"></div>
+    </header>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="agent-grid" id="agent-grid"></div>
+
+    <div class="setup-notes" id="setup-notes"></div>
+
+    <footer class="setup-foot">
+      <label class="check"><input type="checkbox" id="setup-reset"> Start with empty chats
+        <span class="muted">(clears all chats)</span></label>
+      <button class="primary big" id="setup-go" disabled>Choose at least one agent</button>
+    </footer>
+  </div>
+</section>
+
+<!-- ============ 2. Workspace ============ -->
+<div id="app" class="app" hidden>
+
+  <!-- left: channels -->
+  <nav class="nav">
+    <div class="nav-head">
+      <div class="brand"><span class="brand-mark">💬</span> Agent Console</div>
+      <div class="company" id="company"></div>
+    </div>
+    <div class="channels" id="channels"></div>
+    <div class="nav-foot">
+      <div class="clock">
+        <div><span class="muted">Demo clock</span> <b id="clock-label">–</b></div>
+        <div class="clock-btns">
+          <button data-clock="30" title="Move the clock 30 minutes forward">+30 min</button>
+          <button data-clock="240" title="Move the clock 4 hours forward">+4 h</button>
+          <button data-clock="1440" title="Move the clock 1 day forward">+1 day</button>
+          <button data-clock="0" title="Back to the day the demo starts">Reset</button>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-change">⚙︎ Change agents</button>
+        <button id="btn-settings">Settings</button>
+      </div>
+      <div class="engine-line" id="engine-line"></div>
+    </div>
+  </nav>
+
+  <!-- middle: conversation -->
+  <main class="chat">
+    <header class="chat-head">
+      <div class="chat-title">
+        <div class="chat-icon" id="chat-icon"></div>
+        <div>
+          <div class="chat-name" id="chat-name"></div>
+          <div class="chat-sub" id="chat-sub"></div>
+        </div>
+      </div>
+      <div class="chat-tools">
+        <div class="seg" id="view-seg" title="Show every message, or only your own conversation">
+          <button data-view="everyone" class="on">Everyone</button>
+          <button data-view="me">Only me</button>
+        </div>
+        <button class="icon-btn" id="btn-desk" title="Show or hide the agent desk">▤ Desk</button>
+      </div>
+    </header>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="composer-wrap" id="composer-wrap">
+      <div class="drop-hint" id="drop-hint">Drop a photo, PDF or audio file to send it</div>
+      <div class="persona-bar">
+        <span class="muted" id="persona-label">You are</span>
+        <button class="persona" id="persona-btn"></button>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="staged" id="staged" hidden></div>
+      <div class="composer">
+        <button class="icon-btn round" id="btn-attach" title="Attach a photo, PDF, audio file or a sample file">📎</button>
+        <textarea id="input" rows="1" placeholder="Type a message…  (Enter to send, Shift+Enter for a new line)"></textarea>
+        <button class="icon-btn round mic" id="btn-mic" title="Record a voice note">🎤</button>
+        <button class="icon-btn round send" id="btn-send" title="Send">➤</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- lead sources: connect IndiaMART, Telegram and the form; see every lead by app -->
+  <main class="sources" id="sources" hidden>
+    <header class="sources-head">
+      <h2>🔌 Lead sources</h2>
+      <p class="muted">Connect the apps that bring you leads. Every new lead goes to the sales person you choose, and the Enquiry agent answers.</p>
+    </header>
+    <div id="source-note"></div>
+    <div class="source-cards" id="source-cards"></div>
+    <div class="sources-list">
+      <div class="source-tabs" id="source-tabs"></div>
+      <div class="table-wrap" id="source-leads"></div>
+    </div>
+  </main>
+
+  <!-- billing data: customers and invoices from Excel, invoice PDFs -->
+  <main class="sources" id="billing" hidden>
+    <header class="sources-head">
+      <h2>📊 Billing data</h2>
+      <p class="muted">The Collection agent's customers and invoices. Import them from Excel and add the invoice PDFs.</p>
+    </header>
+    <div id="billing-note"></div>
+    <div class="source-cards" id="billing-cards"></div>
+    <div class="sources-list"><div class="table-wrap" id="billing-list"></div></div>
+  </main>
+
+  <!-- right: the agent's desk -->
+  <aside class="desk" id="desk"></aside>
+</div>
+
+<!-- popovers, drawer, toasts -->
+<div class="menu" id="persona-menu" hidden></div>
+<div class="menu attach-menu" id="attach-menu" hidden></div>
+<div class="drawer-back" id="drawer-back" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="file-any" accept="image/*,application/pdf,.pdf,.json,audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm" hidden>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+
+<script>const PAGE_VERSION = "{{version}}";</script>
+<script src="/chat/static/studio.js?v={{version}}"></script>
+</body>
+</html>
